@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formas Ternarias - Teoría Musical Completa</title>
+    
+    <!-- 1. Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { primary: '#1e293b', secondary: '#334155', accent: '#0f766e' },
+            fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Merriweather', 'serif'] },
+          },
+        },
+      }
+    </script>
+    
+    <!-- 2. Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- 3. Librerías React y Recharts (Versiones compatibles UMD) -->
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/prop-types/15.8.1/prop-types.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; scroll-behavior: smooth; }
+        .loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; justify-content: center; align-items: center; z-index: 50; }
+        .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+    </style>
+</head>
+<body>
+
+    <div id="loader" class="loading-screen">
+        <div style="text-align: center; color: #475569;">
+            <h2 style="font-family: serif; font-size: 1.5rem; margin-bottom: 0.5rem;">Cargando contenido completo...</h2>
+            <small>Conectando con librerías gráficas</small>
+        </div>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- 1. CONFIGURACIÓN ---
+        const { useState, useEffect, Fragment } = React;
+        const { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine } = window.Recharts;
+
+        // --- 2. ICONOS (Restaurados idénticos al original usando SVG) ---
+        const Icon = ({ path, size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {path}
+            </svg>
+        );
+
+        const MenuIcon = (p) => <Icon {...p} path={<Fragment><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></Fragment>} />;
+        const XIcon = (p) => <Icon {...p} path={<Fragment><path d="M18 6 6 18"/><path d="m6 6 12 12"/></Fragment>} />;
+        const Music2Icon = (p) => <Icon {...p} path={<Fragment><circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/></Fragment>} />;
+        const BookOpenIcon = (p) => <Icon {...p} path={<Fragment><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></Fragment>} />;
+        const GitMergeIcon = (p) => <Icon {...p} path={<Fragment><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></Fragment>} />;
+        const AlertCircleIcon = (p) => <Icon {...p} path={<Fragment><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></Fragment>} />;
+        const HistoryIcon = (p) => <Icon {...p} path={<Fragment><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12"/><path d="M3 3v9h9"/></Fragment>} />;
+        const ChevronRightIcon = (p) => <Icon {...p} path={<path d="m9 18 6-6-6-6"/>} />;
+        const ListIcon = (p) => <Icon {...p} path={<Fragment><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></Fragment>} />;
+        const MusicIcon = (p) => <Icon {...p} path={<Fragment><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></Fragment>} />;
+
+        // --- 3. DATOS DE NAVEGACIÓN ---
+        const NAV_ITEMS = [
+          { id: 'intro', label: '1. Introducción' },
+          { id: 'lied-simple', label: '2. El Lied Simple', subItems: [
+              { id: 'lied-binario', label: '2.1 Lied Binario' },
+              { id: 'lied-ternario', label: '2.2 Lied Ternario' }
+            ]
+          },
+          { id: 'lied-compuesto', label: '3. El Lied Compuesto' },
+          { id: 'tipologias', label: '4. Tipologías de Contenido' },
+          { id: 'enfoques', label: '5. Enfoques Complementarios' },
+          { id: 'minueto', label: 'El Minué (Minueto)' },
+          { id: 'scherzo', label: 'El Scherzo' },
+          { id: 'rondo', label: 'Rondó' },
+        ];
+
+        // ==========================================
+        // 4. COMPONENTES VISUALES (Diagrams.tsx RESTAURADO)
+        // ==========================================
+
+        const InteractiveLiedTernary = () => {
+          const [activeTab, setActiveTab] = useState('A');
+
+          const content = {
+            A: {
+              id: 'A', label: 'A', title: 'Sección A (Exposición)', role: 'Tesis / Estabilidad', tonal: 'Tónica (I)', details: 'Cadencia fuerte',
+              description: 'Expone la idea principal. Se caracteriza por su estabilidad tonal y temática, estableciendo el "suelo" armónico de la pieza.',
+              colorClass: 'bg-blue-50 text-blue-800 border-blue-200', activeClass: 'bg-blue-600 text-white shadow-lg scale-110 ring-4 ring-blue-100', btnClass: 'bg-white text-slate-500 border-2 border-slate-200 hover:border-blue-300 hover:text-blue-500 hover:bg-blue-50'
+            },
+            B: {
+              id: 'B', label: 'B', title: 'Sección B (Contraste)', role: 'Antítesis / Tensión', tonal: 'Dominante (V) / Relativo', details: 'Modulante / Inestable',
+              description: 'Genera tensión dramática mediante el cambio de tonalidad, material nuevo o desarrollo inestable. Es el conflicto que requiere resolución.',
+              colorClass: 'bg-red-50 text-red-800 border-red-200', activeClass: 'bg-red-600 text-white shadow-lg scale-110 ring-4 ring-red-100', btnClass: 'bg-white text-slate-500 border-2 border-slate-200 hover:border-red-300 hover:text-red-500 hover:bg-red-50'
+            },
+            A_prime: {
+              id: 'A_prime', label: "A'", title: "Sección A' (Reexposición)", role: 'Síntesis / Resolución', tonal: 'Retorno a Tónica (I)', details: 'Cierre completo',
+              description: 'Retorno a la estabilidad inicial. Resuelve la tensión generada en B, completando el arco simétrico y lógico de la forma.',
+              colorClass: 'bg-blue-50 text-blue-800 border-blue-200', activeClass: 'bg-blue-600 text-white shadow-lg scale-110 ring-4 ring-blue-100', btnClass: 'bg-white text-slate-500 border-2 border-slate-200 hover:border-blue-300 hover:text-blue-500 hover:bg-blue-50'
+            }
+          };
+
+          const activeContent = content[activeTab];
+
+          return (
+            <div className="my-8 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+              <div className="p-6 bg-slate-50/50 border-b border-slate-100 text-center">
+                <h4 className="font-bold text-slate-600 text-sm uppercase tracking-widest mb-6">Explora la Estructura (Haz clic)</h4>
+                <div className="flex justify-center items-center gap-4 md:gap-12 pb-2 relative">
+                  <div className="absolute w-1/2 md:w-1/3 h-0.5 bg-slate-200 -z-10" />
+                  {['A', 'B', 'A_prime'].map((key) => (
+                     <button key={key} onClick={() => setActiveTab(key)} className={`relative z-10 w-16 h-16 md:w-24 md:h-24 rounded-full flex items-center justify-center text-2xl md:text-3xl font-serif font-bold transition-all duration-300 ${activeTab === key ? content[key].activeClass : content[key].btnClass}`}>
+                        {content[key].label}
+                     </button>
+                  ))}
+                </div>
+              </div>
+              <div className="p-6 md:p-10 min-h-[280px] flex items-center">
+                 <div key={activeTab} className="flex flex-col md:flex-row gap-8 items-start w-full">
+                    <div className={`flex-shrink-0 w-full md:w-64 p-5 rounded-xl border ${activeContent.colorClass}`}>
+                        <div className="text-xs font-bold uppercase tracking-wider opacity-70 mb-2">Función Estructural</div>
+                        <div className="text-xl font-bold leading-tight">{activeContent.role}</div>
+                        <div className="mt-4 pt-4 border-t border-black/10">
+                            <div className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1">Tonalidad</div>
+                            <div className="font-mono text-sm">{activeContent.tonal}</div>
+                        </div>
+                    </div>
+                    <div className="flex-grow space-y-4">
+                        <h3 className="text-2xl font-bold text-slate-800 font-serif">{activeContent.title}</h3>
+                        <p className="text-slate-600 text-lg leading-relaxed">{activeContent.description}</p>
+                        <div className="flex items-center gap-3 pt-2">
+                            <span className="text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded uppercase tracking-wide font-bold">Detalle</span>
+                            <span className="text-slate-700 font-medium italic">"{activeContent.details}"</span>
+                        </div>
+                    </div>
+                 </div>
+              </div>
+            </div>
+          );
+        }
+
+        const LiedCompuestoStruct = () => (
+          <div className="my-8">
+            <h4 className="text-center font-bold text-slate-700 mb-4">Gráfico 2: Arquitectura del Lied Compuesto (Minueto/Scherzo)</h4>
+            <div className="grid grid-cols-3 gap-2 text-center text-sm md:text-base">
+              {/* Header */}
+              <div className="col-span-1 bg-slate-800 text-white p-3 rounded-t-lg md:rounded-tr-none md:rounded-l-lg flex items-center justify-center">Nivel Macro<br/>(Forma Global)</div>
+              <div className="col-span-2 grid grid-cols-3 gap-2">
+                <div className="bg-blue-100 p-3 rounded border border-blue-200"><strong className="block text-blue-800">A</strong>(Minueto/Scherzo)</div>
+                <div className="bg-red-100 p-3 rounded border border-red-200"><strong className="block text-red-800">B</strong>(Trío)</div>
+                <div className="bg-blue-100 p-3 rounded border border-blue-200"><strong className="block text-blue-800">A'</strong>(Da Capo)</div>
+              </div>
+              {/* Caracter */}
+              <div className="col-span-1 bg-slate-100 p-3 flex items-center justify-center font-semibold text-slate-600">Carácter</div>
+              <div className="col-span-2 grid grid-cols-3 gap-2">
+                <div className="bg-white p-2 text-xs md:text-sm border border-slate-100 flex items-center justify-center">Enérgico, rítmico, tonalidad principal.</div>
+                <div className="bg-white p-2 text-xs md:text-sm border border-slate-100 flex items-center justify-center">Contrastante, lírico, tonalidad vecina.</div>
+                <div className="bg-white p-2 text-xs md:text-sm border border-slate-100 flex items-center justify-center">Repetición exacta (o variada) de A.</div>
+              </div>
+              {/* Nivel Micro */}
+              <div className="col-span-1 bg-slate-700 text-white p-3 flex items-center justify-center">Nivel Micro<br/>(Estructura Interna)</div>
+              <div className="col-span-2 grid grid-cols-3 gap-2">
+                <div className="bg-slate-50 p-2 border border-slate-200"><div className="font-bold mb-1">Ternaria / Binaria</div><div className="text-slate-500 font-mono text-xs">(a - b - a')</div></div>
+                <div className="bg-slate-50 p-2 border border-slate-200"><div className="font-bold mb-1">Ternaria / Binaria</div><div className="text-slate-500 font-mono text-xs">(c - d - c')</div></div>
+                <div className="bg-slate-50 p-2 border border-slate-200"><div className="font-bold mb-1">Sin repeticiones</div><div className="text-slate-500 font-mono text-xs">(a - b - a')</div></div>
+              </div>
+               {/* Tonal Dynamics */}
+               <div className="col-span-1 bg-slate-100 p-3 flex items-center justify-center font-semibold text-slate-600 rounded-b-lg md:rounded-bl-lg md:rounded-br-none">Dinámica Tonal</div>
+              <div className="col-span-2 grid grid-cols-3 gap-2">
+                <div className="bg-gradient-to-r from-blue-50 to-red-50 p-2 text-xs border border-slate-100 flex flex-col justify-center items-center"><span>Estable</span><span className="text-red-400">Inestable</span><span>Estable</span></div>
+                <div className="bg-red-50 p-2 text-xs border border-slate-100 flex items-center justify-center font-semibold text-red-700">Cambio de modo o tonalidad</div>
+                <div className="bg-blue-50 p-2 text-xs border border-slate-100 flex items-center justify-center font-semibold text-blue-700 rounded-br-lg">Vuelta a la Tónica Global</div>
+              </div>
+            </div>
+          </div>
+        );
+
+        const ComparisonTable = () => (
+          <div className="overflow-x-auto my-6 rounded-lg shadow border border-slate-200">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-slate-800 text-white">
+                  <th className="p-3 border-r border-slate-600">Elemento Musical</th>
+                  <th className="p-3 border-r border-slate-600">Clemens Kühn (Arquitectónico)</th>
+                  <th className="p-3 border-r border-slate-600">William Caplin (Funcional)</th>
+                  <th className="p-3">Heinrich Schenker (Estructural)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 bg-white">
+                <tr><td className="p-3 font-semibold bg-slate-50">Nombre</td><td className="p-3">Lied Ternario</td><td className="p-3">Small Ternary</td><td className="p-3">Prolongación de I</td></tr>
+                <tr><td className="p-3 font-semibold bg-slate-50">Sección A</td><td className="p-3">Primer bloque (Tesis)</td><td className="p-3">Exposición (Tight-knit)</td><td className="p-3">Establecimiento del tono fundamental</td></tr>
+                <tr><td className="p-3 font-semibold bg-slate-50">Sección B</td><td className="p-3">Sección media / Puente</td><td className="p-3">Interior del tema / Loose-knit</td><td className="p-3">Elaboración / Expansión (V)</td></tr>
+                <tr><td className="p-3 font-semibold bg-slate-50">Sección A'</td><td className="p-3">Reexposición</td><td className="p-3">Recapitulación</td><td className="p-3">Cierre de la línea (Urlinie)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        );
+
+        const MinuetBaroqueSchema = () => (
+            <div className="my-8 p-6 bg-amber-50 rounded-xl border-2 border-amber-200">
+                <h4 className="text-center font-serif text-amber-900 font-bold mb-4">Minueto Barroco (Estructura Binaria)</h4>
+                <div className="flex flex-col md:flex-row items-center justify-center gap-2 font-mono">
+                    {/* Part A */}
+                    <div className="flex items-stretch">
+                        <div className="w-4 bg-black"></div>
+                        <div className="w-1 bg-black ml-1"></div>
+                        <div className="flex flex-col items-center mx-2"><div className="w-2 h-2 rounded-full bg-black mb-1"></div><div className="w-2 h-2 rounded-full bg-black"></div></div>
+                        <div className="bg-blue-200 px-8 py-4 rounded text-blue-900 font-bold flex flex-col items-center"><span className="text-xl">a</span><span className="text-xs mt-2 bg-white px-2 py-0.5 rounded shadow">Tónica (I)</span></div>
+                        <div className="flex flex-col items-center mx-2"><div className="w-2 h-2 rounded-full bg-black mb-1"></div><div className="w-2 h-2 rounded-full bg-black"></div></div>
+                        <div className="w-1 bg-black mr-1"></div>
+                        <div className="w-4 bg-black"></div>
+                    </div>
+                    {/* Part B */}
+                    <div className="flex items-stretch mt-4 md:mt-0">
+                        <div className="w-1 bg-black ml-1"></div>
+                        <div className="flex flex-col items-center mx-2"><div className="w-2 h-2 rounded-full bg-black mb-1"></div><div className="w-2 h-2 rounded-full bg-black"></div></div>
+                        <div className="flex">
+                            <div className="bg-red-200 px-6 py-4 rounded-l text-red-900 font-bold flex flex-col items-center border-r border-red-300"><span className="text-xl">b1</span><span className="text-xs mt-2 bg-red-100 px-2 py-0.5 rounded">Modulante</span></div>
+                            <div className="bg-blue-200 px-6 py-4 rounded-r text-blue-900 font-bold flex flex-col items-center"><span className="text-xl">b2</span><span className="text-xs mt-2 bg-blue-100 px-2 py-0.5 rounded">Vuelta a I</span></div>
+                        </div>
+                        <div className="flex flex-col items-center mx-2"><div className="w-2 h-2 rounded-full bg-black mb-1"></div><div className="w-2 h-2 rounded-full bg-black"></div></div>
+                        <div className="w-1 bg-black mr-1"></div>
+                        <div className="w-4 bg-black"></div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const MinuetClassicSchema = () => (
+            <div className="my-8 p-6 bg-sky-50 rounded-xl border-2 border-sky-200">
+                <h4 className="text-center font-serif text-sky-900 font-bold mb-6">Minueto Clásico (Sonata)</h4>
+                <div className="flex flex-col md:flex-row justify-center items-center gap-6">
+                    {/* Minueto I */}
+                    <div className="flex flex-col items-center">
+                        <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">1ª Sección A</div>
+                        <div className="border-2 border-slate-800 p-2 bg-white rounded shadow-md">
+                            <h5 className="text-center font-bold border-b pb-1 mb-2">Minueto I</h5>
+                            <div className="flex items-center gap-1 font-mono text-sm">
+                               <span>||:</span><div className="bg-blue-100 px-2 py-1 rounded">a</div><span>:||:</span>
+                               <div className="bg-red-100 px-2 py-1 rounded">b</div><div className="bg-blue-100 px-2 py-1 rounded">a'</div><span>:||</span>
+                            </div>
+                            <div className="mt-2 text-[10px] text-center text-slate-500">Binaria Recapit.</div>
+                        </div>
+                    </div>
+                    {/* Trio */}
+                    <div className="flex flex-col items-center">
+                         <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">2ª Sección B</div>
+                        <div className="border-2 border-slate-800 p-2 bg-red-50 rounded shadow-md">
+                            <h5 className="text-center font-bold border-b pb-1 mb-2 text-red-900">TRÍO</h5>
+                             <div className="flex items-center gap-1 font-mono text-sm">
+                               <span>||:</span><div className="bg-white border px-2 py-1 rounded">c</div><span>:||:</span>
+                               <div className="bg-white border px-2 py-1 rounded">d</div><div className="bg-white border px-2 py-1 rounded">c'</div><span>:||</span>
+                            </div>
+                             <div className="mt-2 text-[10px] text-center text-slate-500">Contraste (V)</div>
+                        </div>
+                    </div>
+                     {/* Minueto I Da Capo */}
+                     <div className="flex flex-col items-center opacity-75">
+                        <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">3ª Sección A</div>
+                        <div className="border-2 border-dashed border-slate-800 p-2 bg-white rounded">
+                            <h5 className="text-center font-bold border-b pb-1 mb-2">Minueto I</h5>
+                             <div className="flex items-center gap-1 font-mono text-sm">
+                               <div className="bg-blue-100 px-2 py-1 rounded">a</div><div className="bg-red-100 px-2 py-1 rounded">b</div><div className="bg-blue-100 px-2 py-1 rounded">a'</div>
+                            </div>
+                            <div className="mt-2 text-[10px] text-center text-slate-500">Da Capo (sin rep)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const dataTension = [
+          { name: 'Inicio A', tension: 10, label: 'Tónica (Estable)' },
+          { name: 'Fin A', tension: 30, label: 'Modulación' },
+          { name: 'Inicio B', tension: 60, label: 'Tonalidad Vecina' },
+          { name: 'Desarrollo B', tension: 90, label: 'Max. Tensión' },
+          { name: 'Fin B', tension: 70, label: 'Prep. Dominante' },
+          { name: 'Inicio A\'', tension: 15, label: 'Retorno Tónica' },
+          { name: 'Cierre', tension: 0, label: 'Cadencia Final' },
+        ];
+
+        const TensionChart = () => (
+            <div className="my-8 w-full h-64 md:h-80 bg-white p-4 rounded-xl shadow-lg border border-slate-100">
+                <h4 className="text-center font-bold text-slate-700 mb-2">Perfil de Tensión Dramática (Lied Ternario)</h4>
+                <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={dataTension} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                        <XAxis dataKey="name" stroke="#64748b" fontSize={12} tickMargin={10} />
+                        <YAxis hide domain={[0, 100]} />
+                        <Tooltip contentStyle={{ backgroundColor: '#1e293b', color: '#fff', borderRadius: '8px', border: 'none' }} itemStyle={{ color: '#fff' }} formatter={(value) => [`${value}%`, 'Nivel de Tensión']} />
+                        <ReferenceLine x="Fin B" stroke="red" strokeDasharray="3 3" label={{ position: 'top', value: 'Reconducción', fill: 'red', fontSize: 10 }} />
+                        <Line type="monotone" dataKey="tension" stroke="#0f766e" strokeWidth={3} dot={{ r: 4, fill: '#0f766e', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 8 }} />
+                    </LineChart>
+                </ResponsiveContainer>
+                <p className="text-xs text-center text-slate-400 mt-2">Visualización conceptual basada en la teoría de C. Rosen sobre el drama tonal.</p>
+            </div>
+        );
+
+        // ==========================================
+        // 5. NAVEGACIÓN
+        // ==========================================
+        const Navigation = () => {
+          const [isOpen, setIsOpen] = useState(false);
+          const handleNavClick = (id) => {
+            setIsOpen(false);
+            const element = document.getElementById(id);
+            if (element) element.scrollIntoView({ behavior: 'smooth' });
+          };
+
+          return (
+            <Fragment>
+              <div className="lg:hidden fixed top-0 left-0 w-full bg-primary text-white z-50 shadow-md flex items-center justify-between p-4">
+                <div className="flex items-center gap-2"><Music2Icon size={24} className="text-accent" /><span className="font-serif font-bold text-lg">Teoría Musical</span></div>
+                <button onClick={() => setIsOpen(!isOpen)} className="p-2">{isOpen ? <XIcon size={24} /> : <MenuIcon size={24} />}</button>
+              </div>
+              {isOpen && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setIsOpen(false)} />}
+              <aside className={`fixed top-0 left-0 h-full w-72 bg-white border-r border-slate-200 shadow-xl z-50 transform transition-transform duration-300 ease-in-out overflow-y-auto ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 lg:shadow-none lg:z-0 lg:block`}>
+                <div className="p-6">
+                  <div className="hidden lg:flex items-center gap-2 mb-8 text-primary"><Music2Icon size={32} className="text-teal-600" /><span className="font-serif font-bold text-xl leading-none">Formas<br/>Ternarias</span></div>
+                  <nav className="space-y-1">
+                    {NAV_ITEMS.map((item) => (
+                      <div key={item.id}>
+                        <button onClick={() => handleNavClick(item.id)} className="w-full text-left px-3 py-2 text-sm font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors">{item.label}</button>
+                        {item.subItems && (
+                          <div className="ml-4 border-l-2 border-slate-100 pl-2 mt-1 space-y-1">
+                            {item.subItems.map((sub) => (
+                              <button key={sub.id} onClick={() => handleNavClick(sub.id)} className="w-full text-left px-3 py-1.5 text-xs text-slate-500 hover:text-teal-600 hover:bg-slate-50 rounded-md transition-colors">{sub.label}</button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </nav>
+                </div>
+                <div className="p-6 mt-auto border-t border-slate-100"><p className="text-xs text-slate-400">Basado en <em>Tratado de la forma musical</em> de Clemens Kühn.</p></div>
+              </aside>
+            </Fragment>
+          );
+        };
+
+        // ==========================================
+        // 6. APP PRINCIPAL
+        // ==========================================
+        function App() {
+          // Ocultar loader cuando React monta
+          useEffect(() => {
+            const loader = document.getElementById('loader');
+            if(loader) loader.classList.add('fade-out');
+          }, []);
+
+          return (
+            <div className="min-h-screen bg-slate-50 text-slate-800">
+              <Navigation />
+              <main className="lg:pl-72 w-full transition-all duration-300">
+                <div className="max-w-5xl mx-auto px-4 py-8 lg:py-12 lg:px-12 space-y-20 mt-16 lg:mt-0">
+                  <header className="mb-12 border-b pb-8 border-slate-200">
+                    <h1 className="text-4xl md:text-6xl font-serif font-bold text-primary mb-6">Las Formas Ternarias</h1>
+                    <p className="text-xl md:text-2xl text-slate-500 font-light font-serif">La Forma Lied como principio estructural en la música instrumental.</p>
+                  </header>
+
+                  <section id="intro" className="scroll-mt-24">
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                      <h2 className="text-3xl font-serif font-bold text-primary mb-6 flex items-center gap-3"><span className="bg-teal-600 text-white text-lg font-sans w-8 h-8 flex items-center justify-center rounded-full">1</span>Introducción</h2>
+                      <div className="prose prose-slate max-w-none text-justify">
+                        <p className="text-lg leading-relaxed mb-6">En su obra <em>Tratado de la forma musical</em>, Clemens Kühn propone una visión de la "forma Lied" que trasciende su definición genérica como canción vocal del Romanticismo. Para Kühn, el Lied es un <strong className="text-teal-700 bg-teal-50 px-1 rounded">arquetipo estructural</strong>, un bloque de construcción fundamental caracterizado por su claridad, simetría y lógica cerrada.</p>
+                        <div className="grid md:grid-cols-2 gap-6 my-8">
+                          <div className="bg-slate-50 p-6 rounded-xl border-l-4 border-teal-500">
+                            <h3 className="font-bold text-teal-900 mb-2 flex items-center gap-2"><BookOpenIcon size={20} />Herramienta Pedagógica</h3>
+                            <p className="text-slate-700 text-sm">Esta forma se convierte en la herramienta analítica ideal para comprender cómo se organiza el discurso musical, sirviendo de base para estructuras más complejas en sonatas, cuartetos y piezas para piano.</p>
+                          </div>
+                          <div className="bg-slate-50 p-6 rounded-xl border-l-4 border-indigo-500">
+                            <h3 className="font-bold text-indigo-900 mb-2 flex items-center gap-2"><GitMergeIcon size={20} />Análisis Jerárquico</h3>
+                            <p className="text-slate-700 text-sm">Kühn distingue claramente entre la <strong>estructura básica (simple)</strong> y su <strong>expansión jerárquica (compuesta)</strong>, permitiendo entender obras de gran escala.</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="lied-simple" className="scroll-mt-24">
+                     <div className="mb-8">
+                        <h2 className="text-3xl font-serif font-bold text-primary mb-4 flex items-center gap-3"><span className="bg-teal-600 text-white text-lg font-sans w-8 h-8 flex items-center justify-center rounded-full">2</span>Morfología Básica: El Lied Simple</h2>
+                        <p className="text-slate-600 text-lg">Kühn clasifica las formas básicas según la relación entre secciones y la tensión tonal.</p>
+                     </div>
+                    {/* 2.1 Lied Binario */}
+                    <div id="lied-binario" className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-12">
+                        <div className="bg-slate-100 px-6 py-4 border-b border-slate-200 flex justify-between items-center"><h3 className="text-xl font-bold text-slate-800">2.1. Lied Binario (A – B)</h3><span className="text-xs font-mono bg-white px-2 py-1 rounded border border-slate-300 text-slate-500">Danzas Barrocas</span></div>
+                        <div className="p-6">
+                            <p className="mb-6 text-slate-700">Es la estructura más elemental. Frecuente en movimientos breves y suites.</p>
+                            <div className="grid md:grid-cols-3 gap-4">
+                                <div className="p-5 bg-blue-50 rounded-xl border border-blue-100"><strong className="text-blue-900 block mb-2 text-lg">Sección A</strong><p className="text-sm text-blue-800">Expone la idea principal y suele modular a una tonalidad vecina (normalmente la Dominante).</p></div>
+                                <div className="p-5 bg-orange-50 rounded-xl border border-orange-100"><strong className="text-orange-900 block mb-2 text-lg">Sección B</strong><p className="text-sm text-orange-800">Ofrece contraste o desarrollo del material y retorna a la tónica.</p></div>
+                                <div className="p-5 bg-teal-50 rounded-xl border border-teal-100 relative overflow-hidden">
+                                     <div className="absolute top-0 right-0 p-2 opacity-10"><AlertCircleIcon size={64} /></div>
+                                    <strong className="text-teal-900 block mb-2 text-lg">El Enfoque de Kühn</strong>
+                                    <p className="text-sm text-teal-800 font-medium">"El análisis debe centrarse en la <span className="underline decoration-wavy">soldadura</span> o enlace entre ambas partes."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {/* 2.2 Lied Ternario */}
+                    <div id="lied-ternario" className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="bg-teal-50 px-6 py-4 border-b border-teal-100 flex justify-between items-center"><h3 className="text-xl font-bold text-teal-900">2.2. Lied Ternario (A – B – A')</h3><span className="text-xs font-mono bg-white px-2 py-1 rounded border border-teal-200 text-teal-600">Arquetipo (ABA)</span></div>
+                        <div className="p-6 lg:p-8">
+                            <p className="mb-6 text-lg text-slate-700">Representa el equilibrio perfecto entre unidad y variedad.</p>
+                            <InteractiveLiedTernary />
+                            <div className="mt-8 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                <h4 className="font-bold text-slate-700 mb-4 flex items-center gap-2"><HistoryIcon size={18} />El Drama Tonal (Visualización)</h4>
+                                <TensionChart />
+                            </div>
+                        </div>
+                    </div>
+                  </section>
+
+                  <section id="lied-compuesto" className="scroll-mt-24">
+                     <h2 className="text-3xl font-serif font-bold text-primary mb-6 flex items-center gap-3"><span className="bg-teal-600 text-white text-lg font-sans w-8 h-8 flex items-center justify-center rounded-full">3</span>La Expansión Estructural: El Lied Compuesto</h2>
+                    <div className="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-indigo-600 mb-8">
+                        <div className="flex flex-col md:flex-row gap-6 items-start">
+                            <div className="flex-1">
+                                <h3 className="text-xl font-bold text-indigo-900 mb-2">Zusammengesetzte Liedform</h3>
+                                <p className="text-slate-700 mb-4 leading-relaxed">Uno de los aportes cruciales de Kühn. Explica cómo los compositores (especialmente en el Clasicismo y Romanticismo) ampliaron la escala de las obras sin perder la claridad formal.</p>
+                                <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100 text-indigo-800 font-medium"><p>"En el Lied Compuesto, cada sección de la estructura macroscópica es, a su vez, una forma musical completa (normalmente binaria o ternaria)."</p></div>
+                            </div>
+                            <div className="md:w-1/3 bg-slate-100 p-4 rounded-lg text-sm text-slate-600"><strong className="block text-slate-800 mb-2">Ejemplo Canónico:</strong>Movimiento de <strong>Minueto y Trío</strong> (o Scherzo y Trío) en una sonata o sinfonía.</div>
+                        </div>
+                        <div className="mt-8">
+                            <h4 className="font-bold text-slate-800 mb-4 border-b pb-2">Análisis Jerárquico (Kühn)</h4>
+                            <div className="grid md:grid-cols-2 gap-4 mb-6">
+                                <div className="flex items-start gap-3 p-4 bg-slate-50 rounded-lg">
+                                    <div className="bg-slate-800 text-white w-8 h-8 rounded flex items-center justify-center font-bold shrink-0">1</div>
+                                    <div><strong className="block text-slate-800">Nivel Macro</strong><span className="text-slate-600 text-sm">La estructura global de la pieza.</span></div>
+                                </div>
+                                <div className="flex items-start gap-3 p-4 bg-slate-50 rounded-lg">
+                                     <div className="bg-slate-600 text-white w-8 h-8 rounded flex items-center justify-center font-bold shrink-0">2</div>
+                                    <div><strong className="block text-slate-800">Nivel Micro</strong><span className="text-slate-600 text-sm">La estructura interna de cada gran sección.</span></div>
+                                </div>
+                            </div>
+                            <LiedCompuestoStruct />
+                        </div>
+                    </div>
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3 items-start">
+                        <AlertCircleIcon className="text-amber-600 shrink-0 mt-1" />
+                        <p className="text-amber-900 text-sm"><strong>Nota importante:</strong> Esta estructura de "cajas dentro de cajas" es vital para entender movimientos lentos largos (Adagios) de Beethoven o Brahms.</p>
+                    </div>
+                  </section>
+
+                  <section id="tipologias" className="scroll-mt-24">
+                     <h2 className="text-3xl font-serif font-bold text-primary mb-8 flex items-center gap-3"><span className="bg-teal-600 text-white text-lg font-sans w-8 h-8 flex items-center justify-center rounded-full">4</span>Tipologías de Contenido: De lo Vocal a lo Instrumental</h2>
+                    <p className="mb-6 text-slate-600">Aunque Kühn extrae estos términos de la canción, los aplica al análisis del discurso instrumental (Chopin, Schubert, Mendelssohn):</p>
+                    <div className="grid md:grid-cols-3 gap-6">
+                        <div className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 flex flex-col">
+                            <div className="bg-indigo-100 w-12 h-12 rounded-full flex items-center justify-center text-indigo-600 mb-4"><ListIcon size={24} /></div>
+                            <h3 className="font-bold text-lg mb-2 text-slate-800">1. Lied Estrófico</h3>
+                            <div className="font-mono text-xs text-indigo-500 mb-3 bg-indigo-50 inline-block px-2 py-1 rounded w-fit">A - A - A</div>
+                            <p className="text-slate-600 text-sm mb-4 flex-grow">En instrumental, equivale a la repetición de un tema con variaciones ornamentales sin alterar la estructura.</p>
+                            <div className="text-xs font-semibold text-slate-500 border-t pt-3">Equivalente: Tema y Variaciones simple</div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 flex flex-col">
+                            <div className="bg-purple-100 w-12 h-12 rounded-full flex items-center justify-center text-purple-600 mb-4"><GitMergeIcon size={24} /></div>
+                            <h3 className="font-bold text-lg mb-2 text-slate-800">2. Lied Estrófico-Variado</h3>
+                            <div className="font-mono text-xs text-purple-500 mb-3 bg-purple-50 inline-block px-2 py-1 rounded w-fit">A - A' - A''</div>
+                            <p className="text-slate-600 text-sm mb-4 flex-grow">La estructura se mantiene, pero la armonía o el acompañamiento cambian drásticamente.</p>
+                            <div className="text-xs font-semibold text-slate-500 border-t pt-3">Objetivo: "Narrar" una evolución emocional</div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 flex flex-col">
+                            <div className="bg-pink-100 w-12 h-12 rounded-full flex items-center justify-center text-pink-600 mb-4"><MusicIcon size={24} /></div>
+                            <h3 className="font-bold text-lg mb-2 text-slate-800">3. Durchkomponiert</h3>
+                            <div className="font-mono text-xs text-pink-500 mb-3 bg-pink-50 inline-block px-2 py-1 rounded w-fit">Desarrollo continuo</div>
+                            <p className="text-slate-600 text-sm mb-4 flex-grow">Forma libre donde la música fluye sin repeticiones literales de secciones.</p>
+                            <div className="text-xs font-semibold text-slate-500 border-t pt-3">Guiada por narrativa interna o "poética"</div>
+                        </div>
+                    </div>
+                  </section>
+
+                  <section id="enfoques" className="scroll-mt-24">
+                    <div className="bg-slate-900 text-white rounded-3xl p-8 lg:p-12 shadow-2xl">
+                        <h2 className="text-3xl font-serif font-bold mb-6 flex items-center gap-3"><span className="bg-white text-slate-900 text-lg font-sans w-8 h-8 flex items-center justify-center rounded-full">5</span>Enfoques Complementarios</h2>
+                        <p className="mb-8 text-slate-300 max-w-2xl">Para un análisis académico riguroso, es útil contrastar la visión "arquitectónica" de Kühn con las metodologías de Caplin, Schenker y Rosen.</p>
+                        <div className="space-y-4 mb-10">
+                            <details className="group bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+                                <summary className="cursor-pointer p-5 font-bold flex justify-between items-center hover:bg-slate-750 transition-colors">
+                                    <span className="flex items-center gap-3 text-lg text-emerald-400">1. William Caplin: La Función Formal</span>
+                                    <span className="text-slate-400 group-open:rotate-180 transition-transform"><ChevronRightIcon /></span>
+                                </summary>
+                                <div className="p-6 pt-0 text-slate-300 text-sm leading-relaxed border-t border-slate-700 mt-4">
+                                    <p className="mb-3">Se centra en la <strong>función temporal</strong> de los compases. Para Caplin, el Lied Ternario instrumental se denomina "Small Ternary".</p>
+                                    <ul className="list-disc pl-5 space-y-2">
+                                        <li><strong>Exposición (A):</strong> Debe ser un Periodo o una Sentencia que cierra con cadencia auténtica perfecta.</li>
+                                        <li><strong>Contraste (B):</strong> No es solo "otra sección", sino una <span className="text-white font-semibold">"Dominante prolongada" (Standing on the Dominant)</span> que genera inestabilidad estructural.</li>
+                                        <li><strong>Recapitulación (A'):</strong> Vuelta a la función de tónica.</li>
+                                    </ul>
+                                </div>
+                            </details>
+                            <details className="group bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+                                <summary className="cursor-pointer p-5 font-bold flex justify-between items-center hover:bg-slate-750 transition-colors">
+                                    <span className="flex items-center gap-3 text-lg text-amber-400">2. Heinrich Schenker: La Estructura Profunda</span>
+                                    <span className="text-slate-400 group-open:rotate-180 transition-transform"><ChevronRightIcon /></span>
+                                </summary>
+                                <div className="p-6 pt-0 text-slate-300 text-sm leading-relaxed border-t border-slate-700 mt-4">
+                                    <p className="mb-3">Considera la forma Lied (A-B-A) como un fenómeno de superficie (<em>Vordergrund</em>).</p>
+                                     <ul className="list-disc pl-5 space-y-2">
+                                        <li>Para él, la sección B no es una entidad separada, sino una <strong>prolongación</strong> o expansión de una nota estructural (frecuentemente la Dominante).</li>
+                                        <li><strong>Visión gráfica:</strong> Donde Kühn ve tres bloques, Schenker ve un solo arco armónico (I-V-I).</li>
+                                    </ul>
+                                </div>
+                            </details>
+                            <details className="group bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+                                <summary className="cursor-pointer p-5 font-bold flex justify-between items-center hover:bg-slate-750 transition-colors">
+                                    <span className="flex items-center gap-3 text-lg text-rose-400">3. Charles Rosen: El Drama Tonal</span>
+                                    <span className="text-slate-400 group-open:rotate-180 transition-transform"><ChevronRightIcon /></span>
+                                </summary>
+                                <div className="p-6 pt-0 text-slate-300 text-sm leading-relaxed border-t border-slate-700 mt-4">
+                                    <p>Enfatiza la <strong>tensión dramática</strong>. En la forma Lied instrumental romántica, la sección B no existe solo por simetría, sino para crear un conflicto tonal que <em>requiere</em> resolución. El retorno de A se siente como una "necesidad psicológica".</p>
+                                </div>
+                            </details>
+                        </div>
+                        <div className="bg-white rounded-xl overflow-hidden text-slate-800">
+                            <div className="p-4 bg-slate-100 border-b border-slate-200 font-bold text-center text-slate-600 uppercase tracking-widest text-xs">Resumen Comparativo Final</div>
+                            <div className="p-2"><ComparisonTable /></div>
+                        </div>
+                    </div>
+                  </section>
+
+                  <section id="minueto" className="scroll-mt-24">
+                     <div className="flex items-center gap-4 mb-8">
+                         <div className="p-3 bg-amber-100 rounded-xl text-amber-700"><MusicIcon size={32} /></div>
+                         <div><h2 className="text-3xl font-serif font-bold text-primary">El Minué (Minueto)</h2><p className="text-slate-500">Antigua danza francesa de ritmo ternario (3/4).</p></div>
+                     </div>
+                     <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-10">
+                         <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2"><HistoryIcon size={18} />Evolución Histórica</h3>
+                         <div className="relative border-l-2 border-slate-200 ml-3 space-y-8 pl-8 py-2">
+                            <div className="relative">
+                                <span className="absolute -left-[41px] w-6 h-6 bg-slate-200 rounded-full border-4 border-white"></span>
+                                <strong className="block text-sm text-slate-500 uppercase tracking-wide">Siglos XVII-XVIII</strong>
+                                <p className="text-slate-800">Danza noble de corte (Luis XIV). Tiempo moderado, solemne y ceremoniosa.</p>
+                            </div>
+                            <div className="relative">
+                                <span className="absolute -left-[41px] w-6 h-6 bg-amber-200 rounded-full border-4 border-white"></span>
+                                <strong className="block text-sm text-amber-600 uppercase tracking-wide">Barroco Instrumental</strong>
+                                <p className="text-slate-800">Introducida por <strong>Lully</strong> y adoptada por <strong>J.S. Bach</strong> en la Suite. No era norma fija.</p>
+                            </div>
+                             <div className="relative">
+                                <span className="absolute -left-[41px] w-6 h-6 bg-sky-200 rounded-full border-4 border-white"></span>
+                                <strong className="block text-sm text-sky-600 uppercase tracking-wide">Clasicismo</strong>
+                                <p className="text-slate-800">Pasa a formar parte de sonatas y sinfonías (generalmente 3er movimiento). Se adorna y acelera.</p>
+                            </div>
+                            <div className="relative">
+                                 <span className="absolute -left-[41px] w-6 h-6 bg-purple-200 rounded-full border-4 border-white"></span>
+                                <strong className="block text-sm text-purple-600 uppercase tracking-wide">Beethoven</strong>
+                                <p className="text-slate-800">El Minueto termina su vida dando paso al <strong>Scherzo</strong>.</p>
+                            </div>
+                         </div>
+                     </div>
+                    <div className="space-y-12">
+                        {/* Barroco */}
+                        <div>
+                             <div className="flex items-center gap-2 mb-4"><span className="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-1 rounded uppercase">Tipo 1</span><h3 className="text-xl font-bold text-slate-800">Minueto Barroco (De Suite)</h3></div>
+                             <div className="bg-amber-50 rounded-xl p-6 border border-amber-100 mb-6">
+                                <p className="mb-4 text-amber-900">Presenta la habitual <strong>forma binaria</strong>. Considerado obra completa, puede llevar o no un "Minueto II".</p>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                     <div className="bg-white p-4 rounded shadow-sm"><strong>El Doble (Double)</strong><p className="text-sm text-slate-600 mt-1">Variante ornamental que a veces acompaña al Minueto I.</p></div>
+                                     <div className="bg-white p-4 rounded shadow-sm"><strong>Trio</strong><p className="text-sm text-slate-600 mt-1">En ocasiones lleva otro segundo Minueto llamado Trio (por estar escrito originalmente para 3 voces).</p></div>
+                                </div>
+                             </div>
+                             <MinuetBaroqueSchema />
+                        </div>
+                        {/* Clásico */}
+                        <div className="border-t border-slate-200 pt-10">
+                            <div className="flex items-center gap-2 mb-4"><span className="bg-sky-100 text-sky-800 text-xs font-bold px-2 py-1 rounded uppercase">Tipo 2</span><h3 className="text-xl font-bold text-slate-800">Minueto Clásico (De Sonata)</h3></div>
+                             <p className="text-slate-700 mb-6">Estructura compuesta de tres partes: Minueto, Trío y "Da Capo". Internamente, el Minueto y el Trío suelen tener forma ternaria (a-b-a').</p>
+                             <MinuetClassicSchema />
+                        </div>
+                    </div>
+                  </section>
+
+                   {/* Scherzo & Rondo */}
+                   <div className="grid md:grid-cols-2 gap-8">
+                      <section id="scherzo" className="scroll-mt-24 bg-white p-8 rounded-2xl shadow-lg border-t-8 border-purple-500 flex flex-col">
+                        <div className="mb-6"><h2 className="text-2xl font-serif font-bold text-purple-900 mb-2">El Scherzo</h2><span className="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs font-bold uppercase">Significa "Broma"</span></div>
+                        <div className="prose prose-sm text-slate-700 mb-6 flex-grow">
+                             <p>Aunque ya existía en el S. XVI con Monteverdi ("Scherzi Musicali", estilo ligero), y Haydn lo usó esporádicamente, fue <strong>Beethoven</strong> quien creó el Scherzo moderno.</p>
+                             <ul className="list-disc pl-4 mt-4 space-y-2">
+                                 <li><strong>Carácter:</strong> Más vivo, enérgico y rápido que el Minueto antiguo.</li>
+                                 <li><strong>Métrica:</strong> Mantiene el 3/4 o 3/8.</li>
+                                 <li><strong>Estructura:</strong> Sigue las reglas del Minueto Clásico (A-B-A') pero con una concepción más abierta y extensa (Tipo Minueto Sonata).</li>
+                             </ul>
+                        </div>
+                        <div className="bg-purple-50 p-4 rounded-xl border border-purple-100 mt-auto">
+                            <strong className="text-purple-900 block mb-1">Evolución Formal</strong>
+                            <p className="text-xs text-purple-800">Algunos Scherzos se amplían a cinco secciones (A-B-A-C-A), con dos tríos, recordando al Rondó.</p>
+                        </div>
+                      </section>
+                      <section id="rondo" className="scroll-mt-24 bg-white p-8 rounded-2xl shadow-lg border-t-8 border-emerald-500 flex flex-col">
+                        <div className="mb-6"><h2 className="text-2xl font-serif font-bold text-emerald-900 mb-2">El Rondó</h2><span className="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-bold uppercase">Recurrencia</span></div>
+                        <div className="prose prose-sm text-slate-700 mb-6 flex-grow">
+                             <p>Raíces en el <em>rondeau</em> medieval. Popular en Barroco y Clasicismo como último movimiento. Se basa en la alternancia:</p>
+                             <ul className="mt-4 space-y-3">
+                                 <li className="flex gap-3"><span className="font-bold bg-slate-100 px-2 rounded h-fit">A</span><span><strong>Tema Principal (Estribillo):</strong> Tonalidad principal. Vuelve completo o variado. Sensación de familiaridad.</span></li>
+                                 <li className="flex gap-3"><span className="font-bold bg-slate-100 px-2 rounded h-fit">B/C</span><span><strong>Episodios (Estrofas):</strong> Secciones contrastantes. Tonalidad diferente. Añaden variedad.</span></li>
+                             </ul>
+                        </div>
+                        <div className="space-y-2 text-sm mt-auto">
+                            <div className="p-3 bg-slate-50 rounded border border-slate-100"><span className="block font-bold text-slate-800 mb-1">Rondó Clásico</span><span className="font-mono text-emerald-600">A - B - A - C - A</span></div>
+                            <div className="p-3 bg-slate-50 rounded border border-slate-100"><span className="block font-bold text-slate-800 mb-1">Rondó Sonata</span><div className="text-xs text-slate-600 mb-1">Combina ambas formas:</div><span className="font-mono text-emerald-600 text-xs">Exposición [A-B-A] - Desarrollo [C] - Reexposición [A-B-A]</span></div>
+                        </div>
+                      </section>
+                   </div>
+                </div>
+                
+                {/* Footer */}
+                <footer className="bg-primary text-slate-400 py-16 px-6 mt-20">
+                    <div className="max-w-4xl mx-auto text-center space-y-4">
+                        <div className="flex justify-center mb-4"><MusicIcon size={40} className="text-teal-500" /></div>
+                        <h3 className="text-white text-xl font-serif">Teoría Musical Interactiva</h3>
+                        <p className="text-sm max-w-md mx-auto leading-relaxed">Desarrollado con fines educativos. Contenido basado en el análisis de las formas musicales y la perspectiva de Clemens Kühn.</p>
+                    </div>
+                </footer>
+              </main>
+            </div>
+          );
+        }
+
+        // --- RENDERIZADO FINAL ---
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
